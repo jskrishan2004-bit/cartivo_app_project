@@ -65,5 +65,12 @@ class InitialBinding extends Bindings {
       ),
       permanent: true,
     );
+
+    //  Get.put(
+    //   ProductFormController(
+    //     createProduct: Get.find<CreateProduct>(),
+    //     updateProduct: Get.find<UpdateProduct>(),
+    //   ),
+    // );
   }
 }

@@ -12,4 +12,17 @@ class ApiConstants {
   static const String forgotPassword = '/auth/forgot-password';
   static const String resetPassword = '/auth/reset-password';
   static const String me = '/auth/me';
+
+  static const String imageBaseUrl = 'https://crud.devjahidhasan.com';
+
+  static const String products = '/products/shop';
+  static const String tasks = '/tasks';
+  static const int imageMaxSize = 2 * 1024 * 1024;
+  static String getProductImageUrl(String imagePath) {
+    if (imagePath.startsWith('http://') || imagePath.startsWith('https://')) {
+      return imagePath;
+    }
+
+    return Uri.parse(ApiConstants.imageBaseUrl).resolve(imagePath).toString();
+  }
 }

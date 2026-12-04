@@ -73,6 +73,12 @@ class LoginPage extends GetView<AuthController> {
               },
               child: const Text('Create an account'),
             ),
+             TextButton(
+                onPressed: () {
+                  Get.toNamed(AppRoutes.forgotPassword);
+                },
+                child: const Text('Forgot Password?'),
+              ),
           ],
         ),
       ),

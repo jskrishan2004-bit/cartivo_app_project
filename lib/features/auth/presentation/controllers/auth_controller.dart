@@ -212,22 +212,134 @@ class AuthController extends GetxController {
   }
 
   //changePassword
-  Future<void> changePass({
+    Future<bool> changePass({
     required String currentPassword,
     required String newPassword,
   }) async {
     try {
       isLoading.value = true;
       errorMessage.value = '';
+      successMessage.value = '';
+
       await changePassword(
         currentPassword: currentPassword,
         newPassword: newPassword,
       );
+
       successMessage.value = 'Password changed successfully';
+
+      passwordController.clear();
+      newPasswordController.clear();
+
+      // Loading বন্ধ
+      isLoading.value = false;
+
+      // Change Password page থেকে Dashboard-এ ফিরে যাও
+      if (Get.currentRoute == AppRoutes.changePassword) {
+        Get.back();
+      }
+
+      Get.snackbar(
+        'Success',
+        successMessage.value,
+        snackPosition: SnackPosition.BOTTOM,
+      );
+
+      return true;
     } on DioException catch (e) {
+      final responseData = e.response?.data;
+
+      errorMessage.value = responseData is Map
+          ? responseData['message']?.toString() ?? 'Something went wrong'
+          : 'Something went wrong';
+
+      Get.snackbar(
+        'Error',
+        errorMessage.value,
+        snackPosition: SnackPosition.BOTTOM,
+      );
+
+      return false;
+    } catch (e) {
       errorMessage.value = e.toString();
+
+      Get.snackbar(
+        'Error',
+        errorMessage.value,
+        snackPosition: SnackPosition.BOTTOM,
+      );
+
+      return false;
     } finally {
       isLoading.value = false;
     }
+  }
+
+  Future<bool> updateUserProfile({required String name}) async {
+    try {
+      isLoading.value = true;
+      errorMessage.value = '';
+      successMessage.value = '';
+
+      final updatedUser = await updateProfile(name: name.trim());
+
+      user.value = updatedUser;
+
+      successMessage.value = 'Profile updated successfully';
+
+      nameController.clear();
+
+      // প্রথমে loading বন্ধ করো
+      isLoading.value = false;
+
+      // Dialog বন্ধ করো
+      if (Get.isDialogOpen ?? false) {
+        Get.back();
+      }
+
+      Get.snackbar(
+        'Success',
+        successMessage.value,
+        snackPosition: SnackPosition.BOTTOM,
+      );
+
+      return true;
+    } on DioException catch (e) {
+      final responseData = e.response?.data;
+
+      errorMessage.value = responseData is Map
+          ? responseData['message']?.toString() ?? 'Something went wrong'
+          : 'Something went wrong';
+
+      Get.snackbar(
+        'Error',
+        errorMessage.value,
+        snackPosition: SnackPosition.BOTTOM,
+      );
+
+      return false;
+    } catch (e) {
+      errorMessage.value = e.toString();
+
+      Get.snackbar(
+        'Error',
+        errorMessage.value,
+        snackPosition: SnackPosition.BOTTOM,
+      );
+
+      return false;
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
+  @override
+  void onClose() {
+    nameController.dispose();
+    emailController.dispose();
+    passwordController.dispose();
+    newPasswordController.dispose();
+
+    super.onClose();
   }
 }
